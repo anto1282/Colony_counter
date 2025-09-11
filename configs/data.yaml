@@ -1,0 +1,9 @@
+# data.yaml
+
+train: /work3/s203557/AGAR_DATASET_NewLayout/images/train
+val: /work3/s203557/AGAR_DATASET_NewLayout/images/val
+
+nc: 1  
+
+names: 
+  - colony

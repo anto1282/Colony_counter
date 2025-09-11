@@ -1,7 +1,8 @@
+import torch
+from ultralytics import YOLO
 
 def train():
-    import torch
-    from ultralytics import YOLO
+
     model_version = "c"
     # -------------------------------
     # 1️⃣ Setup device and model
@@ -11,23 +12,21 @@ def train():
 
     # Load YOLOv9c pretrained model
     model = YOLO(f"models/pretrained/yolov9{model_version}.pt")
-    model.to(device)
+    
 
     # Path to your dataset
-    data_yaml = "/work3/s203557/AGAR_DATASET_NewLayout/data.yaml"
-
+    data_yaml = "configs/data.yaml"
+    cfgFile = "configs/train_custom.yaml"
+    
     # -------------------------------
     # 3️⃣ Train the model
     # -------------------------------
     print("\nStarting training...")
-    results_train = model.train(
+    results = model.train(
         data=data_yaml,
-        epochs=20,
-        imgsz=768,
-        device=device,
-        workers=12,         # number of CPU workers for data loading
-        batch=24           # optional: adjust batch size depending on GPU memory
+        cfg= cfgFile
     )
+
     print("Training complete!")
 
 

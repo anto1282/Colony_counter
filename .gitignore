@@ -180,3 +180,5 @@ cython_debug/
 data/
 models/
 runs/detect/*/weights
+*.pt
+runs/
