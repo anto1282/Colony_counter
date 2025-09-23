@@ -1,0 +1,21 @@
+# data.yaml
+
+train: 
+# Balance data sets so the model sees the tough images from the smallest dataset more often.
+- /work3/s203520/colony_counter_datasets/colony-counter-2/train/images
+- /work3/s203520/colony_counter_datasets/colony-counter-2/train/images
+- /work3/s203520/colony_counter_datasets/colony-counter-2/train/images
+
+- /work3/s203557/colony-1/train/images
+- /work3/s203557/colony-1/train/images
+
+- /work3/s203557/AGAR_DATASET_NewLayout/images/train
+
+val: 
+- /work3/s203520/colony_counter_datasets/colony-counter-2/valid/images
+- /work3/s203557/colony-1/valid/images
+- /work3/s203557/AGAR_DATASET_NewLayout/images/val
+nc: 1  
+
+names: 
+  - colony

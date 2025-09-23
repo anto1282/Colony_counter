@@ -1,22 +1,22 @@
 # Yaml File for custom training configuration
 
 # Image Augmentation
-hsv_h: 0.03
+hsv_h: 0.5
 hsv_s: 0.6
 hsv_v: 0.5
-degrees: 90
+degrees: 90 
 translate: 0.1
-scale: 0.5
-shear: 15
-perspective: 0.001
+scale: 0.1
+shear: 10
+perspective: 0
 
 #General Training
 epochs: 50
 imgsz: 768
-batch: 16
+batch: 32
 workers: 8
 device: cuda
 single_cls: True
-cls: 0
+cls: 1
 mosaic: 0
 

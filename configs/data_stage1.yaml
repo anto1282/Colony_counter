@@ -1,0 +1,12 @@
+# data.yaml
+
+train: 
+- /work3/s203520/colony_counter_datasets/colony-counter-2/train/images
+
+val: 
+- /work3/s203520/colony_counter_datasets/colony-counter-2/valid/images
+
+nc: 1  
+
+names: 
+  - colony

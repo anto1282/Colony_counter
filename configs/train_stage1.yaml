@@ -1,0 +1,20 @@
+# Stage 1: obscure dataset, small, heavy augmentation
+# Image Augmentation
+hsv_h: 0.5
+hsv_s: 0.6
+hsv_v: 0.5
+degrees: 90
+translate: 0.2    
+scale: 0.2        # stronger
+shear: 15         # stronger
+perspective: 0.0  
+mosaic: 1         # enable mosaic for small dataset
+
+# General Training
+epochs: 50        # enough for small dataset
+imgsz: 768        # smaller for faster iterations
+batch: 16         # smaller batch to fit GPU
+workers: 10
+device: cuda
+single_cls: True
+cls: 1

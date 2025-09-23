@@ -3,13 +3,13 @@
 ### –- specify queue --
 #BSUB -q gpul40s
 ### -- set the job Name --
-#BSUB -J Train_20epochs
+#BSUB -J Curriculum_Training
 ### -- ask for number of cores (default: 1) --
 #BSUB -n 12
 ### -- Select the resources: 1 gpu in exclusive process mode --
 #BSUB -gpu "num=1:mode=exclusive_process"
 ### -- set walltime limit: hh:mm --  maximum 24 hours for GPU-queues right now
-#BSUB -W 4:00
+#BSUB -W 16:00
 # request 5GB of system-memory
 #BSUB -R "rusage[mem=16GB]"
 ### -- set the email address --
@@ -27,4 +27,25 @@ module load cuda/11.6
 
 source .venv/bin/activate
 
-python -u src/colonycounter/train.py
+
+# Variables
+PROJECT="results/curriculum_yolo9e"
+STAGE1="stage1"
+STAGE2="stage2"
+STAGE3="stage3"
+
+# Stage 1: only obscure
+#python -m src.colonycounter.train configs/data_stage1.yaml configs/train_stage1.yaml \
+#    --proj_name $PROJECT --name $STAGE1
+
+# Stage 2: stage1 + stage2 (with oversampling)
+#python -m src.colonycounter.train configs/data_stage2.yaml configs/train_stage2.yaml \
+   # --resume $PROJECT/$STAGE1/weights/best.pt --proj_name $PROJECT --name $STAGE2
+
+# Stage 3: stage1 + stage2 + stage3 (with oversampling)
+#python -m src.colonycounter.train configs/data_stage3.yaml configs/train_stage3.yaml \
+#    --resume $PROJECT/$STAGE2/weights/best.pt --proj_name $PROJECT --name $STAGE3
+
+# Resume Stage 3 (uncomment to use)
+python -m src.colonycounter.train_resume configs/data_stage3.yaml configs/train_stage3.yaml \
+     --resume $PROJECT/$STAGE3/weights/last.pt --proj_name $PROJECT --name $STAGE3

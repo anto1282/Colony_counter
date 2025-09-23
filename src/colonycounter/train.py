@@ -1,34 +1,36 @@
+import argparse
 import torch
 from ultralytics import YOLO
 
-def train():
-
-    model_version = "c"
-    # -------------------------------
-    # 1️⃣ Setup device and model
-    # -------------------------------
+def train(data_yaml, cfgFile, resume=None, proj_name = None,name =None ):
     device = "cuda" if torch.cuda.is_available() else "cpu"
     print(f"Using device: {device}")
 
-    # Load YOLOv9c pretrained model
-    model = YOLO(f"models/pretrained/yolov9{model_version}.pt")
-    
+    if resume:
+        print(f"Loading checkpoint: {resume}")
+        model = YOLO(resume)
+    else:
+        print("Loading pretrained model")
+        model = YOLO("models/pretrained/yolov9e.pt")
 
-    # Path to your dataset
-    data_yaml = "configs/data.yaml"
-    cfgFile = "configs/train_custom.yaml"
-    
-    # -------------------------------
-    # 3️⃣ Train the model
-    # -------------------------------
     print("\nStarting training...")
     results = model.train(
         data=data_yaml,
-        cfg= cfgFile
+        cfg=cfgFile,
+        name = name,
+        project= proj_name
     )
-
     print("Training complete!")
 
-
 if __name__ == "__main__":
-    train()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("data_yaml", type=str, help="Path to dataset yaml")
+    parser.add_argument("cfgFile", type=str, help="Path to train config")
+    parser.add_argument("--resume", type=str, default=None, help="Checkpoint to resume from")
+    parser.add_argument("--proj_name", type=str, default=None, help="Name of the project")
+    parser.add_argument("--name", type=str, default=None, help="Name of the run, i.e. what folder results will be in")
+
+
+    args = parser.parse_args()
+
+    train(args.data_yaml, args.cfgFile, args.resume, args.proj_name,args.name)

@@ -1,0 +1,20 @@
+# Double counter training configs
+# Image Augmentation
+hsv_h: 0.5
+hsv_s: 0.6
+hsv_v: 0.5
+degrees: 45
+translate: 0.05
+scale: 0.05
+shear: 5
+perspective: 0
+mosaic: 1    
+
+# General Training
+epochs: 100       
+imgsz: 64       
+batch: 640
+workers: 12
+device: cuda
+single_cls: True
+cls: 1

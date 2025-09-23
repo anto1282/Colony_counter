@@ -1,0 +1,20 @@
+# Stage 3: large dataset, professional
+# Image Augmentation
+hsv_h: 0.3
+hsv_s: 0.3
+hsv_v: 0.3
+degrees: 15
+translate: 0.05
+scale: 0.05
+shear: 5
+perspective: 0
+mosaic: 1   
+
+# General Training
+epochs: 100       # longer for big dataset
+imgsz: 768       
+batch: 0.7
+workers: 10
+device: cuda
+single_cls: True
+cls: 1

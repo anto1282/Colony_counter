@@ -1,59 +1,38 @@
-import cv2
-import albumentations as A
-import matplotlib.pyplot as plt
+import torch
+import os
+from ultralytics.models.yolo.detect import DetectionTrainer
+from ultralytics.cfg import get_cfg
 
-albu_transforms = A.Compose([
-    # Geometric: simulate camera tilt/shift
-    A.Perspective(scale=(0.05, 0.1), keep_size=True, p=1),
-    A.Affine(
-        scale=(0.95, 1.05),
-        translate_percent=(0.05, 0.1),
-        rotate=(-10, 10),
-        shear=(-8, 8),
-        p=1
-    ),
+def save_augmented_images():
+    device = "cuda" if torch.cuda.is_available() else "cpu"
+    print(f"Using device: {device}")
 
-    # Color augmentations
-    A.HueSaturationValue(hue_shift_limit=15, sat_shift_limit=30, val_shift_limit=20, p=1),
-    A.RandomBrightnessContrast(brightness_limit=0.2, contrast_limit=0.2, p=1),
+    # Load config as dict
+    cfg = get_cfg("configs/train_custom.yaml")
+    cfg_dict = vars(cfg) if not isinstance(cfg, dict) else cfg
+    cfg_dict["data"] = "configs/data.yaml"
+    cfg_dict["device"] = device
+    cfg_dict["model"] = "models/pretrained/yolov9c.pt"  # must be set
 
-    # Extra realism
-    A.MotionBlur(blur_limit=3, p=1),
-    A.GaussNoise(var_limit=(0.1, 0.3), p=1),  # 👈 correct one
-])
-# -------------------------
-# 2. Load an image
-# -------------------------
-img_path = "/work3/s203557/AGAR_DATASET_NewLayout/images/train/13336.jpg"  # 👈 change this
-image = cv2.imread(img_path)
-image = cv2.cvtColor(image, cv2.COLOR_BGR2RGB)  # convert BGR → RGB for plotting
+    # Build trainer
+    trainer = DetectionTrainer(overrides=cfg_dict)
+    trainer.set_model_attributes()
+    loader = trainer.get_dataloader("configs/data.yaml")
 
-# -------------------------
-# 3. Apply augmentation
-# -------------------------
-augmented = albu_transforms(image=image)
-aug_image = augmented["image"]
+    out_dir = "augmented_samples"
+    os.makedirs(out_dir, exist_ok=True)
 
-# -------------------------
-# 4. Show original vs augmented
-# -------------------------
-plt.figure(figsize=(12, 6))
-plt.subplot(1, 2, 1)
-plt.imshow(image)
-plt.title("Original")
-plt.axis("off")
+    print("Saving augmented training samples with boxes...")
 
-plt.subplot(1, 2, 2)
-plt.imshow(aug_image)
-plt.title("Augmented")
-plt.axis("off")
+    N = 5  # number of batches to save
+    for i, batch in enumerate(loader):
+        if i >= N:
+            break
+        # This will save images with boxes drawn
+        trainer.plot_training_samples(batch, ni=i)
 
-plt.tight_layout()
-plt.show()
+    print("✅ Done! Samples saved in:", out_dir)
 
-# -------------------------
-# 5. Optionally save the augmented image
-# -------------------------
-cv2.imwrite("augmented_example.jpg", cv2.cvtColor(aug_image, cv2.COLOR_RGB2BGR))
-print("✅ Saved augmented image as augmented_example.jpg")
 
+if __name__ == "__main__":
+    save_augmented_images()
