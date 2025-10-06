@@ -19,7 +19,22 @@ import matplotlib.pyplot as plt
 from ultralytics import YOLO
 from tqdm import tqdm
 import torch
-from PIL import Image
+from PIL import Image,ImageDraw, ImageFont
+import random
+
+from torchvision.ops import nms
+
+def merge_boxes(all_boxes, iou_thresh=0.5):
+    """Run NMS across all detected boxes to merge overlaps."""
+    if not all_boxes:
+        return []
+
+    boxes = torch.tensor([b["xyxy"] for b in all_boxes], dtype=torch.float32)
+    scores = torch.tensor([b["score"] for b in all_boxes], dtype=torch.float32)
+    keep = nms(boxes, scores, iou_thresh)
+
+    merged = [all_boxes[i] for i in keep.tolist()]
+    return merged
 
 def load_ground_truth_count(label_path: Path) -> int:
     """Count number of lines in YOLO label file (one object per line)."""
@@ -38,7 +53,7 @@ def per_image_accuracy(pred_count: int, gt_count: int) -> float:
     return max(0.0, acc)
 
 
-def detect_on_tiles(image, tile_size=1024, overlap=100, max_det=10000, model1=None):
+def detect_on_tiles(image, tile_size=1024, overlap=50, max_det=10000, model1=None):
     """Detect colonies on a large image using overlapping tiles with a single model."""
     W, H = image.size
     all_boxes = []
@@ -48,15 +63,29 @@ def detect_on_tiles(image, tile_size=1024, overlap=100, max_det=10000, model1=No
 
     print(f"🔍 Tiling image into {len(xs)}x{len(ys)} patches...")
 
+    
     for x0 in xs:
         for y0 in ys:
             x1 = min(x0 + tile_size, W)
             y1 = min(y0 + tile_size, H)
+
+            # Skip empty or tiny tiles
+            if x1 - x0 < 2 or y1 - y0 < 2:
+                continue
+
             tile = image.crop((x0, y0, x1, y1))
+            tile_np = np.array(tile)
 
-            results = model1(tile, imgsz=512, conf=0.01, iou=0.5, max_det=max_det)
+            if tile_np.size == 0:
+                continue
 
-            # Adjust coordinates to original image
+            try:
+                results = model1(tile_np, imgsz=512, conf=0.01, iou=0.3, max_det=max_det)
+            except Exception as e:
+                print(f"⚠️ Skipping tile {x0}:{x1}, {y0}:{y1}, shape={tile_np.shape}, error={e}")
+                continue
+
+            # Adjust coordinates
             for result in results:
                 for box in result.boxes:
                     xyxy = box.xyxy[0].tolist()
@@ -67,11 +96,15 @@ def detect_on_tiles(image, tile_size=1024, overlap=100, max_det=10000, model1=No
                         "score": float(box.conf[0].tolist())
                     })
 
-    print(f"➡️ Total boxes detected: {len(all_boxes)}")
+    print(f"➡️ Raw boxes detected (pre-NMS): {len(all_boxes)}")
+
+    # Merge overlapping boxes
+    merged_boxes = merge_boxes(all_boxes, iou_thresh=0.5)
+    print(f"✅ Final boxes after NMS: {len(merged_boxes)}")
 
     # Convert to standard format
     bounding_boxes = []
-    for b in all_boxes:
+    for b in merged_boxes:
         x1, y1, x2, y2 = b["xyxy"]
         bounding_boxes.append({
             "box": [x1, y1, x2 - x1, y2 - y1],
@@ -83,7 +116,7 @@ def detect_on_tiles(image, tile_size=1024, overlap=100, max_det=10000, model1=No
     return bounding_boxes
 
 
-def run_model_on_images(img_dir, model, min_conf=0.01, batch=4, use_tiling=False, tile_size=1024, overlap=100, max_det=10000, iou=0.5):
+def run_model_on_images(img_dir, model, min_conf=0.01, batch=4, use_tiling=False, tile_size=2048, overlap=100, max_det=10000, iou=0.7):
     """
     Run model on all images (batched) or with tiling if use_tiling=True.
     Returns dict: img_name -> list of confidences.
@@ -93,9 +126,11 @@ def run_model_on_images(img_dir, model, min_conf=0.01, batch=4, use_tiling=False
 
     if use_tiling:
         print(f"🔍 Running detection with tiling (tile_size={tile_size}, overlap={overlap}) ...")
-        for img_path in img_dir.glob("*.*"):
+        for p,img_path in enumerate(img_dir.glob("*.*")):
             image = Image.open(img_path).convert("RGB")
             bounding_boxes = detect_on_tiles(image, tile_size=tile_size, overlap=overlap, max_det=max_det, model1=model)
+            if p in [0,1,2,3]:
+                visualize_bounding_boxes(image, bounding_boxes, save_path=f"output_with_boxes_{p}.jpg", show=False)
             confs = [b["score"] for b in bounding_boxes]
             preds[img_path.name] = sorted(confs, reverse=True)
         print("✅ Tiled detection finished")
@@ -125,6 +160,48 @@ def run_model_on_images(img_dir, model, min_conf=0.01, batch=4, use_tiling=False
 
 
 
+def visualize_bounding_boxes(image, boxes, save_path=None, show=True):
+    """
+    Draw bounding boxes on an image.
+
+    Args:
+        image (PIL.Image.Image): Original image.
+        boxes (list of dict): Each dict must have keys:
+            - 'box': [x, y, w, h]
+            - 'label': str
+            - 'score': float
+        save_path (str, optional): Path to save the image. If None, not saved.
+        show (bool): If True, displays the image inline.
+    Returns:
+        PIL.Image.Image: Image with drawn boxes.
+    """
+    draw = ImageDraw.Draw(image)
+    try:
+        font = ImageFont.truetype("arial.ttf", 14)
+    except:
+        font = ImageFont.load_default()
+
+    # Assign a random color per box (or per class if you want)
+    for b in boxes:
+        x, y, w, h = b["box"]
+        color = tuple(random.randint(0, 255) for _ in range(3))
+        draw.rectangle([x, y, x + w, y + h], outline=color, width=2)
+        label_text = f"{b['label']} {b['score']:.2f}"
+        draw.text((x, y - 10), label_text, fill=color, font=font)
+
+    if save_path:
+        image.save(save_path)
+        print(f"💾 Saved image with boxes to {save_path}")
+
+    if show:
+        plt.figure(figsize=(10, 10))
+        plt.imshow(image)
+        plt.axis("off")
+        plt.show()
+
+    return image
+
+
 def counts_for_threshold(confs_list, threshold):
     """Return how many confidences in confs_list >= threshold."""
     return sum(1 for c in confs_list if c >= threshold)
@@ -152,21 +229,30 @@ def evaluate_confidence_range(model_path, data_dir, conf_range, min_conf=1e-3, i
     maes = []
     tol_accs = []
 
+    rel_biases = []  # store relative bias for each confidence
     # Iterate over confidence thresholds
     for conf in conf_range:
         per_image_accs = []
         strict_matches = []
         abs_errors = []
         within_tol = []
+        signed_errors = []
+        rel_errors = []  # <--- relative error
 
         for img_name, confs in preds_confs.items():
             gt_count = load_ground_truth_count(label_dir / (Path(img_name).stem + ".txt"))
             pred_count = counts_for_threshold(confs, conf)
 
-            # metrics
+            # existing metrics
             per_image_accs.append(per_image_accuracy(pred_count, gt_count))
             strict_matches.append(1 if pred_count == gt_count else 0)
             abs_errors.append(abs(pred_count - gt_count))
+
+            # signed error for bias
+            signed_errors.append(pred_count - gt_count)
+
+            # relative error (avoid division by zero)
+            rel_errors.append((pred_count - gt_count) / max(gt_count, 1))  
 
             if tolerance_percent is not None:
                 tol = (tolerance_percent / 100.0) * gt_count
@@ -177,16 +263,22 @@ def evaluate_confidence_range(model_path, data_dir, conf_range, min_conf=1e-3, i
         avg_acc = float(np.mean(per_image_accs))
         strict_acc = float(np.mean(strict_matches))
         mae = float(np.mean(abs_errors))
+        mean_bias = float(np.mean(signed_errors))
+        mean_rel_bias = float(np.mean(rel_errors))  # <--- compute mean relative bias
 
         conf_scores.append(conf)
         avg_accs.append(avg_acc)
         strict_accs.append(strict_acc)
         maes.append(mae)
+        rel_biases.append(mean_rel_bias)  # <--- store it
         tol_accs.append(float(np.mean(within_tol)) if tolerance_percent is not None else None)
 
-        print(f"conf={conf:.3f}  avg_acc={avg_acc:.4f}  strict_acc={strict_acc:.4f}  MAE={mae:.3f}"
-              + (f"  tol_acc={tol_accs[-1]:.4f}" if tolerance_percent is not None else ""))
-
+        print(
+        f"conf={conf:.3f}  avg_acc={avg_acc:.4f}  strict_acc={strict_acc:.4f} "
+        f"MAE={mae:.3f}  bias={mean_bias:.2f}  rel_bias={mean_rel_bias:.2f}"
+        + (f"  tol_acc={tol_accs[-1]:.4f}" if tolerance_percent is not None else "")
+    )
+        
     return {
         "conf": np.array(conf_scores),
         "avg_acc": np.array(avg_accs),

@@ -11,7 +11,7 @@ def train(data_yaml, cfgFile, resume=None, proj_name = None,name =None ):
         model = YOLO(resume)
     else:
         print("Loading pretrained model")
-        model = YOLO("models/pretrained/yolov9e.pt")
+        model = YOLO("models/pretrained/yolov9c.pt")
 
     print("\nStarting training...")
     results = model.train(

@@ -1,0 +1,9 @@
+{
+    "data_dir": "/work3/s203557/crop_dataset/Cropped_colonies/all_crops",
+    "epochs": 20,
+    "batch_size": 256,
+    "lr": 0.0003,
+    "tau": 0.996,
+    "num_workers": 4,
+    "result_dir": "results/BYOL_clustering/"
+}

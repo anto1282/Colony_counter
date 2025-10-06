@@ -23,16 +23,16 @@
 
 nvidia-smi
 # Load the cuda module
-module load cuda/11.6
+module load cuda/13.0.0
 
 source .venv/bin/activate
 
 
 # Variables
-PROJECT="results/curriculum_yolo9e"
+PROJECT="results/AGAR_yolo9c"
 STAGE1="stage1"
 STAGE2="stage2"
-STAGE3="stage3"
+STAGE3="stage1"
 
 # Stage 1: only obscure
 #python -m src.colonycounter.train configs/data_stage1.yaml configs/train_stage1.yaml \
@@ -47,5 +47,5 @@ STAGE3="stage3"
 #    --resume $PROJECT/$STAGE2/weights/best.pt --proj_name $PROJECT --name $STAGE3
 
 # Resume Stage 3 (uncomment to use)
-python -m src.colonycounter.train_resume configs/data_stage3.yaml configs/train_stage3.yaml \
-     --resume $PROJECT/$STAGE3/weights/last.pt --proj_name $PROJECT --name $STAGE3
+python -m src.colonycounter.train configs/data.yaml configs/train_custom.yaml \
+    --proj_name $PROJECT --name $STAGE3

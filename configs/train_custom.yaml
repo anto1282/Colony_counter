@@ -11,12 +11,12 @@ shear: 10
 perspective: 0
 
 #General Training
-epochs: 50
-imgsz: 768
-batch: 32
-workers: 8
+epochs: 120
+imgsz: 1024
+batch: 24
+workers: 6
 device: cuda
 single_cls: True
 cls: 1
-mosaic: 0
+mosaic: 1
 
