@@ -1,0 +1,22 @@
+# Image Augmentation
+hsv_h: 0.5
+hsv_s: 0.6
+hsv_v: 0.5
+degrees: 90 
+translate: 0.1
+scale: 0.1
+shear: 10
+perspective: 0
+mosaic: 0
+
+#General Training
+epochs: 100
+imgsz: 640
+batch: 10
+nbs: 64
+workers: 6
+device: cuda
+single_cls: True
+cls: 1
+save_period: 5
+

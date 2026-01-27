@@ -1,0 +1,19 @@
+TEST PERFORMANCES:
+
+iou_thresh 0.34, 0.4, conf = 0.05:
+
+=============================================
+Performance Metric        | YOLO+Merge | Consensus
+---------------------------------------------
+Mean Absolute Error       | 1.163 | 1.757
+Accuracy Improvement      | ---        | -51.04%
+=============================================
+
+
+iou_thresh 0.34, 0.4, conf = 0.01:
+=============================================
+Performance Metric        | YOLO+Merge | Consensus
+---------------------------------------------
+Mean Absolute Error       | 1.613 | 1.787
+Accuracy Improvement      | ---        | -10.80%
+=============================================

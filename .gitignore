@@ -1,11 +1,11 @@
 docs/site/
-
+wandb/
 # test cache
 manual_test/
 
 # other local dev info
 .vscode/
-
+test_crop_deviations/
 # Mac OS-specific storage files
 .DS_Store
 
@@ -185,3 +185,6 @@ runs/
 
 gpu*.out
 gpu*.err
+
+**/*.out
+**/*.err

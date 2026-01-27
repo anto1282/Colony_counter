@@ -5,13 +5,13 @@
 ### -- set the job Name --
 #BSUB -J Curriculum_Training
 ### -- ask for number of cores (default: 1) --
-#BSUB -n 12
+#BSUB -n 24
 ### -- Select the resources: 1 gpu in exclusive process mode --
 #BSUB -gpu "num=1:mode=exclusive_process"
 ### -- set walltime limit: hh:mm --  maximum 24 hours for GPU-queues right now
-#BSUB -W 16:00
+#BSUB -W 8:00
 # request 5GB of system-memory
-#BSUB -R "rusage[mem=16GB]"
+#BSUB -R "rusage[mem=32GB]"
 ### -- set the email address --
 # please uncomment the following line and put in your e-mail address,
 # if you want to receive e-mail notifications on a non-default address
@@ -25,11 +25,11 @@ nvidia-smi
 # Load the cuda module
 module load cuda/13.0.0
 
-source .venv/bin/activate
+source .colonyenv/bin/activate
 
 
 # Variables
-PROJECT="results/AGAR_yolo9c"
+PROJECT="results/AGAR_yolo26_SmallObj"
 STAGE1="stage1"
 STAGE2="stage2"
 STAGE3="stage1"
@@ -47,5 +47,5 @@ STAGE3="stage1"
 #    --resume $PROJECT/$STAGE2/weights/best.pt --proj_name $PROJECT --name $STAGE3
 
 # Resume Stage 3 (uncomment to use)
-python -m src.colonycounter.train configs/data.yaml configs/train_custom.yaml \
+python -m src.yolov26_newArch.train configs/data_cfg/data.yaml configs/train_cfg/train_custom.yaml \
     --proj_name $PROJECT --name $STAGE3
