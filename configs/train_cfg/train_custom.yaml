@@ -21,3 +21,5 @@ device: cuda
 single_cls: True
 cls: 1
 
+cache: False
+rect: False

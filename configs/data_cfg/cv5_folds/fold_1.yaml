@@ -1,0 +1,6 @@
+path: /work3/s203557/cv_splits/fold_1
+train: train/images
+val: val/images
+nc: 1
+names:
+  - colony
