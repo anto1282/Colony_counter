@@ -2,10 +2,10 @@
 ### LSF options
 #BSUB -q gpul40s
 #BSUB -J cv5_tune_ultralytics
-#BSUB -n 12
+#BSUB -n 8
 #BSUB -gpu "num=1:mode=exclusive_process"
 #BSUB -W 12:00
-#BSUB -R "rusage[mem=64GB]"
+#BSUB -R "rusage[mem=24GB]"
 #BSUB -o experiments/cv5_tune/logs/cv5_tune_ultralytics_%J.out
 #BSUB -e experiments/cv5_tune/logs/cv5_tune_ultralytics_%J.err
 
@@ -26,14 +26,14 @@ WEIGHTS="runs/detect/experiments/yolo26_heads/runs/yolov26l_baseline_p2p3p42/wei
 PROJECT="results/cv5_tune"
 
 TUNE_ITERATIONS=20
-TUNE_EPOCHS=""
-TRAIN_EPOCHS=""
+TUNE_EPOCHS=40
+TRAIN_EPOCHS=100
 IMGSZ=1024
-BATCH=""
+BATCH=6
 DEVICE="cuda"
 SEED=0
 NAMES="colony"
-NC=""
+NC=1
 
 export WANDB_PROJECT="${WANDB_PROJECT:-cv5_tune_ultralytics}"
 export WANDB_MODE="${WANDB_MODE:-online}"
