@@ -292,6 +292,36 @@ def main() -> int:
         default=None,
         help="Number of classes (optional; defaults to len(names))",
     )
+    parser.add_argument(
+        "--wandb_project",
+        type=str,
+        default=None,
+        help="W&B project name (defaults to project folder name)",
+    )
+    parser.add_argument(
+        "--wandb_name",
+        type=str,
+        default=None,
+        help="Base W&B run name (suffixes will be added per fold)",
+    )
+    parser.add_argument(
+        "--wandb_mode",
+        type=str,
+        default=None,
+        help="W&B mode (online/offline/disabled)",
+    )
+    parser.add_argument(
+        "--wandb_group",
+        type=str,
+        default=None,
+        help="W&B run group (optional)",
+    )
+    parser.add_argument(
+        "--wandb_entity",
+        type=str,
+        default=None,
+        help="W&B entity/team (optional)",
+    )
 
 
     args = parser.parse_args()
@@ -302,7 +332,16 @@ def main() -> int:
     train_cfg = args.train_cfg.resolve()
     fold_yamls_dir = args.fold_yamls_dir.resolve()
     names = [n.strip() for n in args.names.split(",") if n.strip()]
-    os.environ["WANDB_PROJECT"] = project.stem
+    if args.wandb_project:
+        os.environ["WANDB_PROJECT"] = args.wandb_project
+    else:
+        os.environ["WANDB_PROJECT"] = project.stem
+    if args.wandb_mode:
+        os.environ["WANDB_MODE"] = args.wandb_mode
+    if args.wandb_group:
+        os.environ["WANDB_RUN_GROUP"] = args.wandb_group
+    if args.wandb_entity:
+        os.environ["WANDB_ENTITY"] = args.wandb_entity
 
     _ensure_dir(project)
     _ensure_dir(fold_yamls_dir)
@@ -317,8 +356,13 @@ def main() -> int:
         data_yaml = fold_yamls_dir / f"{args.fold_prefix}{i+1}.yaml"
         _write_fold_yaml(fold_dir, data_yaml, names, args.nc)
 
-        tune_name = f"{args.fold_prefix}{i+1}_tune"
-        train_name = f"{args.fold_prefix}{i+1}_train_best"
+        base_name = args.wandb_name
+        if base_name:
+            tune_name = f"{base_name}_{args.fold_prefix}{i+1}_tune"
+            train_name = f"{base_name}_{args.fold_prefix}{i+1}_train_best"
+        else:
+            tune_name = f"{args.fold_prefix}{i+1}_tune"
+            train_name = f"{args.fold_prefix}{i+1}_train_best"
 
         print(f"\n=== Fold {i}: tuning ===")
         model = YOLO(str(weights))

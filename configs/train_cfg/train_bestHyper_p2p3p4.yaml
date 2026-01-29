@@ -1,0 +1,39 @@
+bgr: 0.00499
+box: 7.98736
+close_mosaic: 8
+cls: 0.74834
+copy_paste: 0.00089
+cutmix: 0.00375
+degrees: 43.11067
+dfl: 1.36068
+fliplr: 0.32912
+flipud: 0.00195
+hsv_h: 0.09352
+hsv_s: 0.3634
+hsv_v: 0.50206
+lr0: 0.00883
+lrf: 0.01027
+mixup: 0.00685
+momentum: 0.9274
+mosaic: 0.00082
+perspective: 0.00013
+scale: 0.18737
+shear: 10.0
+translate: 0.23644
+warmup_epochs: 2.55737
+warmup_momentum: 0.94547
+weight_decay: 0.00043
+
+
+#General Training
+epochs: 100
+imgsz: 1024
+batch: 6
+nbs: 64
+workers: 6
+device: cuda
+single_cls: True
+cls: 1
+
+cache: False
+rect: False

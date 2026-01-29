@@ -2,7 +2,7 @@
 ### LSF options
 #BSUB -q gpul40s
 #BSUB -J cv5_tune_ultralytics
-#BSUB -n 8
+#BSUB -n 6
 #BSUB -gpu "num=1:mode=exclusive_process"
 #BSUB -W 12:00
 #BSUB -R "rusage[mem=24GB]"
@@ -18,12 +18,12 @@ module load cuda/13.0.0
 source .colonyenv/bin/activate
 
 DATA_ROOT="data/own_data/"
-FOLDS=5
+FOLDS=1
 FOLD_PREFIX="fold_"
 FOLD_YAMLS_DIR="configs/data_cfg/cv5_folds"
 TRAIN_CFG="configs/train_cfg/train_custom.yaml"
-WEIGHTS="runs/detect/experiments/yolo26_heads/runs/yolov26l_baseline_p2p3p42/weights/yolo26l.pt"
-PROJECT="results/cv5_tune"
+WEIGHTS="runs/detect/experiments/yolo26_heads/runs/yolov26l_p2p3/weights/yolo_p2p3_26l.pt"
+PROJECT="results/cv5_tune/yolov26l_ultralytics"
 
 TUNE_ITERATIONS=20
 TUNE_EPOCHS=40
@@ -37,6 +37,8 @@ NC=1
 
 export WANDB_PROJECT="${WANDB_PROJECT:-cv5_tune_ultralytics}"
 export WANDB_MODE="${WANDB_MODE:-online}"
+export WANDB_GROUP="${WANDB_GROUP:-}"
+export WANDB_NAME="${WANDB_NAME:-}"
 export WANDB_ENTITY="${WANDB_ENTITY:-}"
 
 ARGS=(
@@ -52,6 +54,8 @@ ARGS=(
   --device "$DEVICE"
   --seed "$SEED"
   --names "$NAMES"
+  --wandb_project "$WANDB_PROJECT"
+  --wandb_mode "$WANDB_MODE"
 )
 
 if [[ -n "$TUNE_EPOCHS" ]]; then
@@ -66,8 +70,14 @@ fi
 if [[ -n "$NC" ]]; then
   ARGS+=(--nc "$NC")
 fi
+if [[ -n "$WANDB_GROUP" ]]; then
+  ARGS+=(--wandb_group "$WANDB_GROUP")
+fi
+if [[ -n "$WANDB_NAME" ]]; then
+  ARGS+=(--wandb_name "$WANDB_NAME")
+fi
 if [[ -n "$WANDB_ENTITY" ]]; then
-  export WANDB_ENTITY
+  ARGS+=(--wandb_entity "$WANDB_ENTITY")
 fi
 
 python scripts/cv5_tune_ultralytics.py "${ARGS[@]}"

@@ -1,30 +1,30 @@
-# 4/20 iterations complete ✅ (5374.51s)
+# 20/20 iterations complete ✅ (34940.92s)
 # Results saved to /zhome/b6/d/154958/Colony_counter/results/cv5_tune/fold_1_tune
-# Best fitness=0.54266 observed at iteration 1
-# Best fitness metrics are {'metrics/precision(B)': 0.92038, 'metrics/recall(B)': 0.77823, 'metrics/mAP50(B)': 0.84551, 'metrics/mAP50-95(B)': 0.54266, 'val/box_loss': 1.47438, 'val/cls_loss': 1.30848, 'val/dfl_loss': 0.00217, 'fitness': 0.54266}
+# Best fitness=0.54551 observed at iteration 13
+# Best fitness metrics are {'metrics/precision(B)': 0.9235, 'metrics/recall(B)': 0.77926, 'metrics/mAP50(B)': 0.84669, 'metrics/mAP50-95(B)': 0.54551, 'val/box_loss': 1.55785, 'val/cls_loss': 0.95743, 'val/dfl_loss': 0.00195, 'fitness': 0.54551}
 # Best fitness model is /zhome/b6/d/154958/Colony_counter/results/cv5_tune/train
-lr0: 0.01
-lrf: 0.01
-momentum: 0.937
-weight_decay: 0.0005
-warmup_epochs: 3.0
-warmup_momentum: 0.8
-box: 7.5
-cls: 1.0
-dfl: 1.5
-hsv_h: 0.1
-hsv_s: 0.6
-hsv_v: 0.5
-degrees: 45.0
-translate: 0.2
-scale: 0.2
+lr0: 0.00883
+lrf: 0.01027
+momentum: 0.9274
+weight_decay: 0.00043
+warmup_epochs: 2.55737
+warmup_momentum: 0.94547
+box: 7.98736
+cls: 0.74834
+dfl: 1.36068
+hsv_h: 0.09352
+hsv_s: 0.3634
+hsv_v: 0.50206
+degrees: 43.11067
+translate: 0.23644
+scale: 0.18737
 shear: 10.0
-perspective: 0.0
-flipud: 0.0
-fliplr: 0.5
-bgr: 0.0
-mosaic: 0.0
-mixup: 0.0
-cutmix: 0.0
-copy_paste: 0.0
-close_mosaic: 10.0
+perspective: 0.00013
+flipud: 0.00195
+fliplr: 0.32912
+bgr: 0.00499
+mosaic: 0.00082
+mixup: 0.00685
+cutmix: 0.00375
+copy_paste: 0.00089
+close_mosaic: 8.0
